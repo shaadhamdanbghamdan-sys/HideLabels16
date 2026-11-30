@@ -1,0 +1,23 @@
+name: Build HideLabels
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install make ldid xz
+      - name: Get Theos
+        run: git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+      - name: Build
+        run: |
+          export THEOS="$HOME/theos"
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          unzip HideLabels.zip
+          cd HideLabels
+          make package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HideLabels-deb
+          path: HideLabels/packages/*.deb
